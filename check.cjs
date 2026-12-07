@@ -39,7 +39,13 @@ const path = require('node:path');
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto(base);
   if(width===390 || width===1440){
+   for(const img of await page.locator('.hero img,.gallery img,.letter img').all()){
+    await img.scrollIntoViewIfNeeded();
+    await img.evaluate(e=>e.decode());
+   }
+   await page.evaluate(()=>scrollTo(0,0));
    await page.screenshot({path:path.join(__dirname,'design',`render-${width}.png`),fullPage:true});
+   if(width===390)await page.screenshot({path:path.join(__dirname,'design','mobile-preview.png')});
   }
   await page.close();
   console.log('PASS '+width+'px: layout, filter, modal, arrows, Escape, pagination, wish');
